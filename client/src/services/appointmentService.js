@@ -6,8 +6,10 @@ export const appointmentService = {
     return response.data;
   },
 
-  getAll: async () => {
-    const response = await api.get('/appointments');
+  getAll: async (status) => {
+    const response = await api.get('/appointments', {
+      params: { status }
+    });
     return response.data;
   },
 
