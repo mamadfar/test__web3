@@ -36,3 +36,6 @@ server/uploads/
 # Root node_modules (if using workspaces)
 node_modules/
 
+# IDE
+.vscode/
+.idea/

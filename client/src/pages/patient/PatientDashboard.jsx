@@ -23,13 +23,15 @@ export const PatientDashboard = () => {
       try {
         const [statsResponse, appointmentsResponse, analysesResponse, trendsResponse] = await Promise.all([
           userService.getStats(),
-          appointmentService.getAll().catch(() => ({ appointments: [] })),
+          //? Way 1
+          appointmentService.getAll('confirmed').catch(() => ({ appointments: [] })),
           aiService.getAll().catch(() => ({ analyses: [] })),
           userService.getTrends().catch(() => ({ trends: [] })),
         ]);
         setStats(statsResponse.stats);
         const appointments = appointmentsResponse.appointments || [];
-        setRecentAppointments(appointments.slice(0, 3));
+        //? Way 2
+        setRecentAppointments(appointments.slice(0, 3).filter(app => app.status === 'confirmed'));
         const analyses = analysesResponse.analyses || [];
         setRecentAnalyses(analyses.slice(0, 3));
         setTrends(trendsResponse.trends || []);

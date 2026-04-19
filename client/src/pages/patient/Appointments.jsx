@@ -7,10 +7,17 @@ import { Input } from '../../components/Input';
 import { Label } from '../../components/Label';
 import { format } from 'date-fns';
 import { Calendar, Clock, User, X } from 'lucide-react';
+import { cn } from '../../utils/cn';
 
 export const Appointments = () => {
   const [appointments, setAppointments] = useState([]);
-  const [doctors, setDoctors] = useState([]);
+  const [doctors, setDoctors] = useState([
+    {
+      _id: '1',
+      name: 'Dr. John Doe',
+      specialization: 'Cardiology'
+    }
+  ]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -20,6 +27,11 @@ export const Appointments = () => {
     reason: '',
     symptoms: '',
   });
+  const [touched, setTouched] = useState({
+    doctor: false,
+    appointmentDate: false,
+    appointmentTime: false,
+  })
 
   useEffect(() => {
     fetchAppointments();
@@ -48,6 +60,14 @@ export const Appointments = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setTouched({
+      doctor: true,
+      appointmentDate: true,
+      appointmentTime: true,
+    });
+    if (handleDisableBookBtn()) {
+      return;
+    }
     try {
       await appointmentService.create(formData);
       setShowForm(false);
@@ -90,6 +110,35 @@ export const Appointments = () => {
     }
   };
 
+  const handleDisableBookBtn = () => {
+    const {doctor, appointmentDate, appointmentTime} = formData;
+    return !(doctor && appointmentDate && appointmentTime);
+  }
+
+  const handleErrorMessage = (field) => {
+    if (!touched[field]) return '';
+
+    if (field === 'doctor' && !formData.doctor) {
+      return 'Please select a doctor';
+    }
+    if (field === 'appointmentDate') {
+      const selectedDate = new Date(`${formData.appointmentDate}T00:00:00`);
+      const today = new Date().setHours(0, 0, 0, 0);
+      if (!formData.appointmentDate) {
+        return 'Please select a date';
+      } else if (selectedDate < today) {
+        return 'Appointment date cannot be in the past';
+      }
+    }
+    if (field === 'appointmentTime') {
+      if (!formData.appointmentTime) {
+      return 'Please select a time';
+      } else if (formData.appointmentTime < '09:00' || formData.appointmentTime > '17:00') {
+        return 'Appointments can only be booked between 9:00 AM and 5:00 PM';
+      }
+    }
+  }
+
   if (loading) {
     return <div className="text-center py-12">Loading...</div>;
   }
@@ -118,9 +167,10 @@ export const Appointments = () => {
                   <Label htmlFor="doctor">Doctor</Label>
                   <select
                     id="doctor"
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    className={cn("flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm", handleErrorMessage('doctor') && 'border-red-600')}
                     value={formData.doctor}
                     onChange={(e) => setFormData({ ...formData, doctor: e.target.value })}
+                    onBlur={() => setTouched(prevState => ({...prevState, doctor: true}))}
                     required
                   >
                     <option value="">Select a doctor</option>
@@ -130,6 +180,9 @@ export const Appointments = () => {
                       </option>
                     ))}
                   </select>
+                  {handleErrorMessage('doctor') && (
+                    <ErrorMessage message={handleErrorMessage('doctor')} />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="appointmentDate">Date</Label>
@@ -138,9 +191,14 @@ export const Appointments = () => {
                     type="date"
                     value={formData.appointmentDate}
                     onChange={(e) => setFormData({ ...formData, appointmentDate: e.target.value })}
+                    onBlur={() => setTouched(prevState => ({...prevState, appointmentDate: true}))}
                     required
                     min={new Date().toISOString().split('T')[0]}
+                    className={cn(handleErrorMessage('appointmentDate') && 'border-red-600')}
                   />
+                  {handleErrorMessage('appointmentDate') && (
+                    <ErrorMessage message={handleErrorMessage('appointmentDate')} />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="appointmentTime">Time</Label>
@@ -149,8 +207,15 @@ export const Appointments = () => {
                     type="time"
                     value={formData.appointmentTime}
                     onChange={(e) => setFormData({ ...formData, appointmentTime: e.target.value })}
+                    onBlur={() => setTouched(prevState => ({...prevState, appointmentTime: true}))}
+                    min="09:00"
+                    max="17:00"
                     required
+                    className={cn(handleErrorMessage('appointmentTime') && 'border-red-600')}
                   />
+                  {handleErrorMessage('appointmentTime') && (
+                    <ErrorMessage message={handleErrorMessage('appointmentTime')} />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="reason">Reason</Label>
@@ -173,7 +238,7 @@ export const Appointments = () => {
                 />
               </div>
               <div className="flex space-x-2">
-                <Button type="submit">Book Appointment</Button>
+                <Button type="submit" disabled={handleDisableBookBtn()}>Book Appointment</Button>
                 <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
                   Cancel
                 </Button>
@@ -251,3 +316,6 @@ export const Appointments = () => {
   );
 };
 
+const ErrorMessage = ({ message }) => (
+    <p className="text-sm text-red-600">{message}</p>
+  );

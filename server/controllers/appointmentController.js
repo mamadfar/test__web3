@@ -43,6 +43,7 @@ const getAppointments = async (req, res, next) => {
   try {
     const userId = req.user.id;
     const role = req.user.role;
+    const status = req.query.status;
 
     const Appointment = getAppointmentModel();
 
@@ -67,6 +68,10 @@ const getAppointments = async (req, res, next) => {
 
     // Populate references
     appointments = await populateReferences(appointments, ['patient', 'doctor']);
+
+    if (status) {
+      appointments = appointments.filter(app => app.status === status)
+    }
 
     res.json({
       success: true,
