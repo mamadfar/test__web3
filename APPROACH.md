@@ -24,3 +24,6 @@ I could've use:
 
 ## Improvements
 - I could've use a Controller and AbortController to handle the API calls in the appointment booking form, allowing for better error handling and cancellation of requests if the component unmounts before the request completes, which can improve the user experience and prevent memory leaks and unnecessary API calls
+- I would prefer to use TypeScript for Backend and Frontend
+- I would also use Next.js to use server-side rendering and API routes, which can improve performance and simplify the development process by having both frontend and backend in the same codebase
+- I would also use Tanstack Query for data fetching and caching, which can simplify the management of server state and improve the performance of the application by reducing unnecessary API calls and providing built-in caching and revalidation mechanisms
